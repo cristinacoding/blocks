@@ -1,0 +1,44 @@
+section {
+    display: flex;
+    gap: 10px;
+    padding-top: 10px;
+    flex-wrap: wrap
+}
+
+section>div {
+    position: absolute;
+}
+
+.left {
+    position: absolute;
+    left: -30px;
+    border: none;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.right {
+    position: absolute;
+    right: -30px;
+    border: none;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+
+
+.top {
+    position: absolute;
+    top: -30px;
+    border: none;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.bottom {
+    position: absolute;
+    bottom: -30px;
+    border: none;
+    left: 50%;
+    transform: translateX(-50%);
+}
