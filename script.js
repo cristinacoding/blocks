@@ -2,6 +2,8 @@
 const BLOCK_SIZE = 50;
 const MOVE_STEP = 10;
 const MAX_BLOCKS_PER_INPUT = 100;
+let selectedBlock;
+let savedBlockObj;
 
 // Each entry describes one direction button:
 // - label/className: how it looks
@@ -26,7 +28,7 @@ const textarea = document.querySelector("#generated-text");
 btn.onclick = function () {
   let data = btoa(localStorage.getItem("blocks"));
   textarea.value = location.origin + `?blocks=${data}`;
-}
+};
 
 // ---- State ----
 let params = new URLSearchParams(document.location.search);
@@ -35,12 +37,9 @@ let blocksFromUrl = params.get("blocks"); // is the string "Jonathan"
 let blocks = [];
 if (blocksFromUrl) {
   blocks = JSON.parse(atob(blocksFromUrl));
-}
-
-else if (localStorage.getItem("blocks")) {
+} else if (localStorage.getItem("blocks")) {
   blocks = JSON.parse(localStorage.getItem("blocks"));
 }
-
 
 // ---- Persistence ----
 function saveBlocks() {
@@ -63,16 +62,31 @@ input.oninput = function () {
 
   for (let i = 0; i < amount; i++) {
     const blockObj = {
-      id: crypto.randomUUID(), color: color.value, position: {
+      id: crypto.randomUUID(),
+      color: color.value,
+      position: {
         left: (window.innerWidth - width.value) * Math.random(),
         top: (window.innerHeight - height.value) * Math.random(),
-      }, height: height.value, width: width.value
+      },
+      height: height.value,
+      width: width.value,
     };
     blocks.push(blockObj);
     section.append(renderBlock(blockObj, saveBlocks));
   }
 
   saveBlocks();
+};
+
+document.body.onclick = function (event) {
+  console.log(event);
+  if (selectedBlock) {
+      selectedBlock.style.top = event.clientY + "px";
+  selectedBlock.style.left = event.clientX + "px";
+  savedBlockObj.position.top = event.clientY;
+  savedBlockObj.position.left = event.clientX;
+  saveBlocks();
+  }
 };
 
 // ---- Rendering ----
@@ -89,10 +103,26 @@ function renderBlock(savedBlock, onChange) {
   block.style.left = position.left + "px";
   block.style.top = position.top + "px";
 
-  block.onclick = function () {
+  const closeBtn = document.createElement("button");
+  closeBtn.innerText = "❌";
+  closeBtn.classList.add("close-btn");
+  block.appendChild(closeBtn);
+
+  closeBtn.onclick = function () {
     block.remove();
     blocks = blocks.filter((b) => b.id !== id);
     onChange();
+  };
+
+  block.onclick = function (event) {
+    if (selectedBlock) {
+      selectedBlock.classList.remove("selected");
+    }
+    savedBlockObj = savedBlock;
+    selectedBlock = block;
+    block.classList.add("selected");
+    console.log(event);
+    event.stopPropagation();
   };
 
   for (const dir of DIRECTIONS) {
